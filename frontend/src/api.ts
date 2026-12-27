@@ -1,4 +1,5 @@
-const BASE_URL = '/api';
+const isDev = process.env.NODE_ENV === 'development';
+const BASE_URL = isDev ? 'http://localhost:8000/api' : '/api';
 
 export interface EventDate {
   id: number;

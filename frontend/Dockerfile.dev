@@ -1,0 +1,12 @@
+FROM node:20-slim
+
+WORKDIR /app
+
+# Install dependencies first for caching
+COPY package*.json ./
+RUN npm install
+
+EXPOSE 3000
+
+# Run rollup watcher. Note: source is bind-mounted in docker-compose.dev.yml
+CMD ["npm", "run", "dev"]

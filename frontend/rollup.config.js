@@ -21,10 +21,10 @@ export default {
     resolve(),
     typescript(),
     dev && serve({
-      open: true,
       contentBase: ['.', 'dist'],
       historyApiFallback: true,
       port: 3000,
+      host: '0.0.0.0',
     }),
     dev && livereload({ watch: 'dist' })
   ]

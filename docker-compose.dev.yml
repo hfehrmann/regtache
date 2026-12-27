@@ -1,0 +1,28 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "8000:8000"
+    environment:
+      - API_TOKEN=dev-token-123
+    volumes:
+      # Bind mount source for hot-reload
+      - ./backend:/app
+      # Persist data
+      - ./data:/app/data
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    ports:
+      - "3000:3000"
+    volumes:
+      # Bind mount source for rollup watcher
+      - ./frontend:/app
+      # Protect node_modules inside container from host bind mount
+      - /app/node_modules
+    depends_on:
+      - backend

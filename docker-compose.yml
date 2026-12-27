@@ -2,16 +2,19 @@ services:
   backend:
     build: 
       context: ./backend
+      dockerfile: Dockerfile
     ports:
       - "8000:8000"
     environment:
       - API_TOKEN=my-secure-production-token-123
     volumes:
+      # Bind mount for database persistence
       - ./data:/app/data
 
   frontend:
     build:
       context: ./frontend
+      dockerfile: Dockerfile
     ports:
       - "5454:80"
     depends_on:
