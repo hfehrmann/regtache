@@ -9,6 +9,15 @@ class CadenceUnit(str, enum.Enum):
     months = "months"
     years = "years"
 
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    username = Column(String, unique=True, index=True)
+    api_token = Column(String, unique=True, index=True)
+    
+    events = relationship("Event", back_populates="owner", cascade="all, delete-orphan")
+
 class Event(Base):
     __tablename__ = "events"
 
@@ -16,7 +25,9 @@ class Event(Base):
     name = Column(String, index=True)
     cadence_amount = Column(Integer, nullable=True)
     cadence_unit = Column(Enum(CadenceUnit), nullable=True)
+    owner_id = Column(Integer, ForeignKey("users.id"))
     
+    owner = relationship("User", back_populates="events")
     dates = relationship("EventDate", back_populates="event", cascade="all, delete-orphan", order_by="desc(EventDate.date_registered)")
 
 class EventDate(Base):
@@ -24,6 +35,6 @@ class EventDate(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     event_id = Column(Integer, ForeignKey("events.id"))
-    date_registered = Column(String) # ISO format string for simplicity, or DateTime
+    date_registered = Column(String) # ISO format string
     
     event = relationship("Event", back_populates="dates")

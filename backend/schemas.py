@@ -26,7 +26,21 @@ class EventCreate(EventBase):
 
 class Event(EventBase):
     id: int
+    owner_id: int
     dates: List[EventDate] = []
+
+    class Config:
+        from_attributes = True
+
+class UserBase(BaseModel):
+    username: str
+
+class UserCreate(UserBase):
+    api_token: str
+
+class User(UserBase):
+    id: int
+    api_token: str
 
     class Config:
         from_attributes = True
