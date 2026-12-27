@@ -82,6 +82,21 @@ export class EventModal extends LitElement {
       border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
     .primary-btn:hover { background: var(--primary-hover); }
+
+    .material-icons {
+      font-family: 'Material Icons';
+      font-weight: normal;
+      font-style: normal;
+      font-size: 24px;
+      line-height: 1;
+      letter-spacing: normal;
+      text-transform: none;
+      display: inline-block;
+      white-space: nowrap;
+      word-wrap: normal;
+      direction: ltr;
+      -webkit-font-smoothing: antialiased;
+    }
   `;
 
   @property({ type: Boolean }) open = false;
@@ -163,13 +178,13 @@ export class EventModal extends LitElement {
     }
   }
 
-  private startEditDate(e: Event, date: EventDate) {
+  private startEditDate(e: MouseEvent, date: EventDate) {
     e.stopPropagation(); // Don't trigger selection
     this.editingDateId = date.id;
     this.editDateValue = date.date_registered;
   }
 
-  private async saveEditDate(e: Event, dateId: number) {
+  private async saveEditDate(e: MouseEvent, dateId: number) {
     e.stopPropagation();
     if (!this.event || !this.editDateValue) return;
     try {
