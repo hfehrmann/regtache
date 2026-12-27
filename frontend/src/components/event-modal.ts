@@ -273,10 +273,10 @@ export class EventModal extends LitElement {
               <h3>Delete Event?</h3>
               <p style="color: var(--text-muted); margin-bottom: 24px;">Are you sure you want to delete <strong>${this.event.name}</strong>? This action cannot be undone.</p>
               <div style="display: flex; gap: 12px; justify-content: center;">
-                <button class="danger" @click="${this.confirmDeleteEvent}">
-                  <span class="material-icons">delete</span> Confirm Delete
+                <button class="danger" @click="${this.confirmDeleteEvent}" style="padding: 10px 20px; font-weight: bold;">
+                  Confirm Delete
                 </button>
-                <button @click="${() => this.showDeleteConfirm = false}">
+                <button class="primary-btn" @click="${() => this.showDeleteConfirm = false}" style="padding: 10px 20px; background: var(--bg-color); color: var(--text-color); border: 1px solid var(--card-border);">
                   Cancel
                 </button>
               </div>
