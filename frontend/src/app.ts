@@ -1,5 +1,6 @@
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
+import './components/event-grid';
 
 @customElement('regtache-app')
 export class RegTacheApp extends LitElement {
@@ -12,6 +13,7 @@ export class RegTacheApp extends LitElement {
     }
     h1 {
       color: #333;
+      margin-bottom: 2rem;
     }
   `;
 
@@ -21,7 +23,7 @@ export class RegTacheApp extends LitElement {
   render() {
     return html`
       <h1>RegTache</h1>
-      <p>Event Tracker initializing...</p>
+      <event-grid></event-grid>
     `;
   }
 }
