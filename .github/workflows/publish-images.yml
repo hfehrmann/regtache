@@ -78,16 +78,30 @@ jobs:
 
       - name: Create Artifact Tarball
         run: |
-          mkdir -p release
-          cp frontend/index.html release/
-          cp -r frontend/dist release/
-          tar -czf regtache-frontend.tar.gz -C release .
+          mkdir -p release/regtache
+          
+          # Copy Backend (excluding dev artifacts)
+          cp -r backend release/regtache/
+          rm -rf release/regtache/backend/venv
+          rm -rf release/regtache/backend/__pycache__
+          
+          # Copy Frontend (including the freshly built dist, excluding node_modules)
+          cp -r frontend release/regtache/
+          rm -rf release/regtache/frontend/node_modules
+          
+          # Copy Project configuration
+          cp docker-compose.yml release/regtache/
+          cp docker-compose.dev.yml release/regtache/
+          cp README.md release/regtache/
+          cp .env.example release/regtache/
+          
+          tar -czf regtache-full.tar.gz -C release regtache
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
-          files: regtache-frontend.tar.gz
+          files: regtache-full.tar.gz
           body: |
             Docker images for this release are available at:
             - `ghcr.io/${{ github.repository }}-backend:${{ github.ref_name }}`
