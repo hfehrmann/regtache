@@ -69,6 +69,20 @@ export class EventModal extends LitElement {
     .calculation-result {
       background: var(--calc-bg); color: var(--calc-text); padding: 12px; border-radius: 6px; margin-bottom: 16px; border: 1px solid var(--calc-border);
     }
+    .icon-btn {
+      display: flex; align-items: center; justify-content: center;
+      padding: 4px; background: transparent; color: var(--text-muted);
+      border-radius: 4px; cursor: pointer; transition: all 0.2s;
+    }
+    .icon-btn:hover { background: var(--bg-color); color: var(--text-color); }
+    .icon-btn.danger:hover { background: #fee2e2; color: var(--danger); }
+    .no-spin::-webkit-inner-spin-button, .no-spin::-webkit-outer-spin-button {
+      -webkit-appearance: none; margin: 0;
+    }
+    .no-spin { -moz-appearance: textfield; }
+    .header-actions {
+      display: flex; align-items: center; gap: 8px;
+    }
   `;
 
   @property({ type: Boolean }) open = false;
@@ -102,6 +116,19 @@ export class EventModal extends LitElement {
   }
 
   // --- Cadence Logic ---
+  private async handleDeleteEvent() {
+    if (!this.event) return;
+    if (!confirm('Are you sure you want to delete this entire event and all its dates?')) return;
+    
+    try {
+      await api.deleteEvent(this.event.id);
+      this.dispatchEvent(new CustomEvent('refresh-events', { bubbles: true, composed: true }));
+      this.close();
+    } catch (e: any) {
+      alert('Error deleting event: ' + e.message);
+    }
+  }
+
   private async handleSaveCadence() {
     if (!this.event) return;
     try {
@@ -212,21 +239,24 @@ export class EventModal extends LitElement {
         <div class="modal">
           <div class="header">
             <h2>${this.event.name}</h2>
-            <button class="close-btn" @click="${this.close}">&times;</button>
+            <div class="header-actions">
+              <button class="icon-btn danger" @click="${this.handleDeleteEvent}" title="Delete Event">
+                <span class="material-icons">delete</span>
+              </button>
+              <button class="icon-btn" @click="${this.close}" title="Close">
+                <span class="material-icons">close</span>
+              </button>
+            </div>
           </div>
 
           ${this.timeDifference ? html`
             <div class="calculation-result">${this.timeDifference}</div>
-          ` : html`
-            <div style="font-size: 0.875rem; color: #71717a; margin-bottom: 16px;">
-              Long press two dates to calculate time passed between them.
-            </div>
-          `}
+          ` : ''}
 
           <div class="section">
             <h3>Configuration</h3>
             <div class="form-group">
-              <input type="number" placeholder="Amount" .value="${this.cadenceAmount}" @input="${(e: any) => this.cadenceAmount = e.target.value}">
+              <input type="number" class="no-spin" min="0" placeholder="Amount" .value="${this.cadenceAmount}" @input="${(e: any) => this.cadenceAmount = e.target.value}">
               <select .value="${this.cadenceUnit}" @change="${(e: any) => this.cadenceUnit = e.target.value}">
                 <option value="days">Days</option>
                 <option value="weeks">Weeks</option>
@@ -259,14 +289,14 @@ export class EventModal extends LitElement {
                     ${isEditing ? html`
                       <input type="date" .value="${this.editDateValue}" @input="${(e: any) => this.editDateValue = e.target.value}">
                       <div class="date-item-actions">
-                        <button @click="${() => this.saveEditDate(date.id)}">Save</button>
-                        <button class="danger" @click="${() => this.editingDateId = null}">Cancel</button>
+                        <button class="icon-btn" @click="${() => this.saveEditDate(date.id)}"><span class="material-icons">check</span></button>
+                        <button class="icon-btn danger" @click="${() => this.editingDateId = null}"><span class="material-icons">close</span></button>
                       </div>
                     ` : html`
                       <span>${formatDate(parseISODate(date.date_registered))}</span>
                       <div class="date-item-actions">
-                        <button @click="${() => this.startEditDate(date)}">Edit</button>
-                        <button class="danger" @click="${() => this.handleDeleteDate(date.id)}">Del</button>
+                        <button class="icon-btn" @click="${() => this.startEditDate(date)}"><span class="material-icons">edit</span></button>
+                        <button class="icon-btn danger" @click="${() => this.handleDeleteDate(date.id)}"><span class="material-icons">delete</span></button>
                       </div>
                     `}
                   </li>

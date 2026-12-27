@@ -86,6 +86,15 @@ def update_event(event_id: int, event_update: schemas.EventCreate, db: Session =
     db.refresh(db_event)
     return db_event
 
+@app.delete("/api/events/{event_id}", dependencies=[Depends(verify_token)])
+def delete_event(event_id: int, db: Session = Depends(get_db)):
+    db_event = db.query(models.Event).filter(models.Event.id == event_id).first()
+    if db_event is None:
+        raise HTTPException(status_code=404, detail="Event not found")
+    db.delete(db_event)
+    db.commit()
+    return {"ok": True}
+
 @app.delete("/api/events/{event_id}/dates/{date_id}", dependencies=[Depends(verify_token)])
 def delete_event_date(event_id: int, date_id: int, db: Session = Depends(get_db)):
     db_date = db.query(models.EventDate).filter(models.EventDate.id == date_id, models.EventDate.event_id == event_id).first()

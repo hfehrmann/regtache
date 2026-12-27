@@ -76,6 +76,10 @@ export class ApiClient {
     });
   }
 
+  async deleteEvent(id: number): Promise<void> {
+    return this.fetchAPI(`/events/${id}`, { method: 'DELETE' });
+  }
+
   async markEventToday(id: number): Promise<EventDate> {
     return this.fetchAPI(`/events/${id}/today/`, { method: 'POST' });
   }

@@ -57,6 +57,19 @@ export class EventGrid extends LitElement {
     button.new-event:hover {
       background: var(--success-hover);
     }
+    
+    .new-event-container {
+      display: flex;
+      gap: 8px;
+    }
+    input.new-event-input {
+      padding: 8px;
+      border: 1px solid var(--input-border);
+      border-radius: 6px;
+      background: var(--input-bg);
+      color: var(--input-text);
+      color-scheme: dark light;
+    }
   `;
 
   @state() private events: Event[] = [];
@@ -66,6 +79,7 @@ export class EventGrid extends LitElement {
   // Modal state
   @state() private modalOpen = false;
   @state() private selectedEvent: Event | null = null;
+  @state() private newEventName = '';
 
   connectedCallback() {
     super.connectedCallback();
@@ -87,19 +101,28 @@ export class EventGrid extends LitElement {
   private async handleMarkDone(e: CustomEvent) {
     const eventId = e.detail.eventId;
     try {
-      await api.markEventToday(eventId);
-      await this.fetchEvents();
+      const newDate = await api.markEventToday(eventId);
+      // Optimistically update
+      this.events = this.events.map(ev => {
+        if (ev.id === eventId) {
+          return {
+            ...ev,
+            dates: [newDate, ...ev.dates]
+          };
+        }
+        return ev;
+      });
     } catch (err: any) {
       alert('Failed to mark event as done: ' + err.message);
     }
   }
   
   private async handleNewEvent() {
-    const name = prompt("Enter the name for the new event/task:");
-    if (!name) return;
+    if (!this.newEventName.trim()) return;
     
     try {
-      await api.createEvent({ name });
+      await api.createEvent({ name: this.newEventName.trim() });
+      this.newEventName = '';
       await this.fetchEvents();
     } catch (err: any) {
       alert('Failed to create event: ' + err.message);
@@ -143,7 +166,12 @@ export class EventGrid extends LitElement {
     return html`
       <div class="header">
         <h2>Your Events</h2>
-        <button class="new-event" @click="${this.handleNewEvent}">+ New Event</button>
+        <div class="new-event-container">
+          <input class="new-event-input" type="text" placeholder="New event name..." .value="${this.newEventName}" 
+                 @input="${(e: any) => this.newEventName = e.target.value}" 
+                 @keydown="${(e: KeyboardEvent) => e.key === 'Enter' && this.handleNewEvent()}">
+          <button class="new-event" @click="${this.handleNewEvent}">Add</button>
+        </div>
       </div>
 
       ${this.events.length === 0

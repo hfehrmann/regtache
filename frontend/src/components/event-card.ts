@@ -153,7 +153,7 @@ export class EventCard extends LitElement {
         }
 
         <div class="actions">
-          <button @click="${this.handleMarkDone}">Mark Done Today</button>
+          <button @click="${this.handleMarkDone}">Done</button>
         </div>
       </div>
     `;
