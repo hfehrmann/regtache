@@ -1,7 +1,5 @@
 from fastapi import FastAPI, Depends, HTTPException, Header, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 from typing import List, Optional
 import os
@@ -109,23 +107,4 @@ def update_event_date(event_id: int, date_id: int, date_update: schemas.EventDat
     db.refresh(db_date)
     return db_date
 
-# Static file serving for the frontend
-frontend_dist = os.path.join(os.path.dirname(__file__), "..", "frontend", "dist")
-frontend_index = os.path.join(os.path.dirname(__file__), "..", "frontend", "index.html")
 
-# Create dist if it doesn't exist to prevent fastapi startup crash in dev before build
-os.makedirs(frontend_dist, exist_ok=True)
-
-app.mount("/dist", StaticFiles(directory=frontend_dist), name="dist")
-
-@app.get("/{full_path:path}")
-async def serve_spa(full_path: str):
-    # If the user asks for a file that doesn't exist, we send index.html 
-    # to let the Lit frontend handle the routing.
-    # Exclude API routes which should 404 naturally.
-    if full_path.startswith("api/"):
-        raise HTTPException(status_code=404, detail="API route not found")
-        
-    if os.path.exists(frontend_index):
-        return FileResponse(frontend_index)
-    return {"message": "Frontend not built yet. Run 'npm run build' in frontend directory."}

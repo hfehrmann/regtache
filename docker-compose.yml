@@ -1,11 +1,18 @@
-version: "3.8"
 services:
-  regtache:
-    build: .
+  backend:
+    build: 
+      context: ./backend
     ports:
       - "8000:8000"
     environment:
       - API_TOKEN=my-secure-production-token-123
     volumes:
-      # Mount a local directory to persist the sqlite database
-      - ./data:/app/backend/data
+      - ./data:/app/data
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
