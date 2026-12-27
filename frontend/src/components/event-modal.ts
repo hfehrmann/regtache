@@ -238,7 +238,10 @@ export class EventModal extends LitElement {
   render() {
     if (!this.open || !this.event) return html``;
 
-    const sortedDates = [...this.event.dates].reverse();
+    // Ensure dates are strictly ordered by date value (descending: newest first)
+    const sortedDates = [...this.event.dates].sort((a, b) => 
+      b.date_registered.localeCompare(a.date_registered)
+    );
 
     return html`
       <div class="overlay" @click="${(e: MouseEvent) => { if (e.target === e.currentTarget) this.close(); }}">
