@@ -61,10 +61,33 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: './frontend/package-lock.json'
+
+      - name: Install Frontend dependencies
+        working-directory: ./frontend
+        run: npm install
+
+      - name: Build Frontend
+        working-directory: ./frontend
+        run: npm run build
+
+      - name: Create Artifact Tarball
+        run: |
+          mkdir -p release
+          cp frontend/index.html release/
+          cp -r frontend/dist release/
+          tar -czf regtache-frontend.tar.gz -C release .
+
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
+          files: regtache-frontend.tar.gz
           body: |
             Docker images for this release are available at:
             - `ghcr.io/${{ github.repository }}-backend:${{ github.ref_name }}`
