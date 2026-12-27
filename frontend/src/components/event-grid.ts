@@ -86,15 +86,15 @@ export class EventGrid extends LitElement {
     this.fetchEvents();
   }
 
-  async fetchEvents() {
-    this.loading = true;
+  async fetchEvents(silent = false) {
+    if (!silent) this.loading = true;
     this.error = null;
     try {
       this.events = await api.getEvents();
     } catch (err: any) {
       this.error = err.message || 'Failed to load events';
     } finally {
-      this.loading = false;
+      if (!silent) this.loading = false;
     }
   }
 
@@ -123,7 +123,7 @@ export class EventGrid extends LitElement {
     try {
       await api.createEvent({ name: this.newEventName.trim() });
       this.newEventName = '';
-      await this.fetchEvents();
+      await this.fetchEvents(true); // Silent update
     } catch (err: any) {
       alert('Failed to create event: ' + err.message);
     }
@@ -140,11 +140,8 @@ export class EventGrid extends LitElement {
   }
   
   private handleRefreshEvents() {
-    this.fetchEvents();
+    this.fetchEvents(true); // Silent update
     if (this.selectedEvent) {
-      // Re-fetch the selected event specifically to update modal instantly if needed, 
-      // but fetchEvents covers the global state. Let's just update the local pointer
-      // after fetch if it still exists.
       api.getEvents().then(events => {
         this.events = events;
         if (this.selectedEvent) {

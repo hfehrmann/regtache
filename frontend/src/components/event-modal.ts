@@ -35,9 +35,6 @@ export class EventModal extends LitElement {
       padding-bottom: 12px;
     }
     .header h2 { margin: 0; }
-    .close-btn {
-      background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);
-    }
     
     .section { margin-bottom: 24px; }
     .section h3 { margin-top: 0; margin-bottom: 12px; font-size: 1.125rem; }
@@ -48,14 +45,6 @@ export class EventModal extends LitElement {
       background: var(--input-bg); color: var(--input-text);
       color-scheme: dark light;
     }
-    button {
-      background: var(--primary); color: white; border: none; padding: 8px 16px;
-      border-radius: 6px; cursor: pointer;
-      display: flex; align-items: center; gap: 8px;
-    }
-    button:hover { background: var(--primary-hover); }
-    button.danger { background: var(--danger); }
-    button.danger:hover { background: var(--danger-hover); }
     
     .date-list { list-style: none; padding: 0; }
     .date-item {
@@ -75,7 +64,7 @@ export class EventModal extends LitElement {
     }
     .icon-btn {
       display: flex; align-items: center; justify-content: center;
-      padding: 4px; background: transparent; color: var(--text-muted);
+      padding: 8px; background: transparent; color: var(--text-muted);
       border-radius: 4px; cursor: pointer; transition: all 0.2s;
       border: none;
     }
@@ -88,6 +77,11 @@ export class EventModal extends LitElement {
     .header-actions {
       display: flex; align-items: center; gap: 8px;
     }
+    .primary-btn {
+      background: var(--primary); color: white; border: none; padding: 8px 12px;
+      border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .primary-btn:hover { background: var(--primary-hover); }
   `;
 
   @property({ type: Boolean }) open = false;
@@ -263,7 +257,7 @@ export class EventModal extends LitElement {
                 <option value="months">Months</option>
                 <option value="years">Years</option>
               </select>
-              <button class="icon-btn" @click="${this.handleSaveCadence}" title="Save Cadence">
+              <button class="primary-btn" @click="${this.handleSaveCadence}" title="Save Cadence">
                 <span class="material-icons">save</span>
               </button>
             </div>
@@ -273,7 +267,7 @@ export class EventModal extends LitElement {
             <h3>Dates</h3>
             <div class="form-group">
               <input type="date" .value="${this.newDate}" @input="${(e: any) => this.newDate = e.target.value}">
-              <button class="icon-btn" @click="${this.handleAddDate}" title="Add Date">
+              <button class="primary-btn" @click="${this.handleAddDate}" title="Add Date">
                 <span class="material-icons">add_circle</span>
               </button>
             </div>
@@ -307,8 +301,5 @@ export class EventModal extends LitElement {
         </div>
       </div>
     `;
-  }
-}
-
   }
 }
