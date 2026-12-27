@@ -34,17 +34,14 @@ def get_default_user(db: Session):
     return user
 
 async def verify_token(x_api_token: Optional[str] = Header(None), db: Session = Depends(get_db)):
-    # If no token provided or it's the dev token, we use the default user for "open access"
-    if not x_api_token or x_api_token == API_TOKEN:
-        return get_default_user(db)
-    
-    user = db.query(models.User).filter(models.User.api_token == x_api_token).first()
-    if not user:
-        # Fallback to default user if token doesn't exist but we are in "open" mode
-        # or raise 401 if we want to be strict. 
-        # For now, let's be strict if a token IS provided but wrong.
-        raise HTTPException(status_code=401, detail="Invalid API Token")
-    return user
+    # Try to find a user with the provided token
+    if x_api_token:
+        user = db.query(models.User).filter(models.User.api_token == x_api_token).first()
+        if user:
+            return user
+            
+    # Fallback to default user for "open access"
+    return get_default_user(db)
 
 # API Routes
 @app.get("/api/events/", response_model=List[schemas.Event])
