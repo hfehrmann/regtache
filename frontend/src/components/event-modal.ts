@@ -121,6 +121,24 @@ export class EventModal extends LitElement {
       this.selectedDatesForDiff = [];
       this.timeDifference = null;
     }
+    if (changedProperties.has('editingDateId') && this.editingDateId !== null) {
+      this.openDatePicker();
+    }
+  }
+
+  private async openDatePicker() {
+    await this.updateComplete;
+    const input = this.shadowRoot?.querySelector('input[type="date"].edit-input') as any;
+    if (input) {
+      input.focus();
+      if (typeof input.showPicker === 'function') {
+        try {
+          input.showPicker();
+        } catch (e) {
+          // Fallback if showPicker is blocked
+        }
+      }
+    }
   }
 
   private close() {
@@ -299,7 +317,7 @@ export class EventModal extends LitElement {
                   <li class="date-item ${isSelected ? 'selected' : ''}" @click="${() => this.toggleDateSelection(date)}">
                     
                     ${isEditing ? html`
-                      <input type="date" .value="${this.editDateValue}" @input="${(e: any) => this.editDateValue = e.target.value}" @click="${(e: any) => e.stopPropagation()}">
+                      <input type="date" class="edit-input" .value="${this.editDateValue}" @input="${(e: any) => this.editDateValue = e.target.value}" @click="${(e: any) => e.stopPropagation()}">
                       <div class="date-item-actions">
                         <button class="icon-btn" @click="${(e: any) => this.saveEditDate(e, date.id)}"><span class="material-icons">check</span></button>
                         <button class="icon-btn danger" @click="${(e: any) => { e.stopPropagation(); this.editingDateId = null; }}"><span class="material-icons">close</span></button>
