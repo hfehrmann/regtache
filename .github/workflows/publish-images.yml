@@ -1,4 +1,4 @@
-name: Publish Docker Images
+name: Release and Publish Images
 
 on:
   push:
@@ -50,3 +50,22 @@ jobs:
           push: true
           tags: ${{ steps.meta_frontend.outputs.tags }}
           labels: ${{ steps.meta_frontend.outputs.labels }}
+
+  create_release:
+    name: Create GitHub Release
+    needs: push_to_registry
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          body: |
+            Docker images for this release are available at:
+            - `ghcr.io/${{ github.repository }}-backend:${{ github.ref_name }}`
+            - `ghcr.io/${{ github.repository }}-frontend:${{ github.ref_name }}`
