@@ -109,6 +109,7 @@ export class EventModal extends LitElement {
   // State for inline edit
   @state() private editingDateId: number | null = null;
   @state() private editDateValue = '';
+  @state() private showDeleteConfirm = false;
 
   // Cadence forms
   @state() private cadenceAmount = '';
@@ -146,12 +147,15 @@ export class EventModal extends LitElement {
   }
 
   // --- Cadence Logic ---
-  private async handleDeleteEvent() {
+  private handleDeleteEvent() {
+    this.showDeleteConfirm = true;
+  }
+
+  private async confirmDeleteEvent() {
     if (!this.event) return;
-    if (!confirm('Are you sure you want to delete this entire event and all its dates?')) return;
-    
     try {
       await api.deleteEvent(this.event.id);
+      this.showDeleteConfirm = false;
       this.dispatchEvent(new CustomEvent('refresh-events', { bubbles: true, composed: true }));
       this.close();
     } catch (e: any) {
@@ -264,76 +268,91 @@ export class EventModal extends LitElement {
     return html`
       <div class="overlay" @click="${(e: MouseEvent) => { if (e.target === e.currentTarget) this.close(); }}">
         <div class="modal">
-          <div class="header">
-            <h2>${this.event.name}</h2>
-            <div class="header-actions">
-              <button class="icon-btn danger" @click="${this.handleDeleteEvent}" title="Delete Event">
-                <span class="material-icons">delete</span>
-              </button>
-              <button class="icon-btn" @click="${this.close}" title="Close">
-                <span class="material-icons">close</span>
-              </button>
+          ${this.showDeleteConfirm ? html`
+            <div style="text-align: center; padding: 12px 0;">
+              <h3>Delete Event?</h3>
+              <p style="color: var(--text-muted); margin-bottom: 24px;">Are you sure you want to delete <strong>${this.event.name}</strong>? This action cannot be undone.</p>
+              <div style="display: flex; gap: 12px; justify-content: center;">
+                <button class="danger" @click="${this.confirmDeleteEvent}">
+                  <span class="material-icons">delete</span> Confirm Delete
+                </button>
+                <button @click="${() => this.showDeleteConfirm = false}">
+                  Cancel
+                </button>
+              </div>
             </div>
-          </div>
-
-          ${this.timeDifference ? html`
-            <div class="calculation-result">
-              <span class="material-icons">info</span>
-              ${this.timeDifference}
-            </div>
-          ` : ''}
-
-          <div class="section">
-            <h3>Configuration</h3>
-            <div class="form-group">
-              <input type="number" class="no-spin" min="0" placeholder="Amount" .value="${this.cadenceAmount}" @input="${(e: any) => this.cadenceAmount = e.target.value}">
-              <select .value="${this.cadenceUnit}" @change="${(e: any) => this.cadenceUnit = e.target.value}">
-                <option value="days">Days</option>
-                <option value="weeks">Weeks</option>
-                <option value="months">Months</option>
-                <option value="years">Years</option>
-              </select>
-              <button class="primary-btn" @click="${this.handleSaveCadence}" title="Save Cadence">
-                <span class="material-icons">save</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="section">
-            <h3>Dates</h3>
-            <div class="form-group">
-              <input type="date" .value="${this.newDate}" @input="${(e: any) => this.newDate = e.target.value}">
-              <button class="primary-btn" @click="${this.handleAddDate}" title="Add Date">
-                <span class="material-icons">add_circle</span>
-              </button>
+          ` : html`
+            <div class="header">
+              <h2>${this.event.name}</h2>
+              <div class="header-actions">
+                <button class="icon-btn danger" @click="${this.handleDeleteEvent}" title="Delete Event">
+                  <span class="material-icons">delete</span>
+                </button>
+                <button class="icon-btn" @click="${this.close}" title="Close">
+                  <span class="material-icons">close</span>
+                </button>
+              </div>
             </div>
 
-            <ul class="date-list">
-              ${sortedDates.map(date => {
-                const isSelected = this.selectedDatesForDiff.some(d => d.id === date.id);
-                const isEditing = this.editingDateId === date.id;
+            ${this.timeDifference ? html`
+              <div class="calculation-result">
+                <span class="material-icons">info</span>
+                ${this.timeDifference}
+              </div>
+            ` : ''}
 
-                return html`
-                  <li class="date-item ${isSelected ? 'selected' : ''}" @click="${() => this.toggleDateSelection(date)}">
-                    
-                    ${isEditing ? html`
-                      <input type="date" class="edit-input" .value="${this.editDateValue}" @input="${(e: any) => this.editDateValue = e.target.value}" @click="${(e: any) => e.stopPropagation()}">
-                      <div class="date-item-actions">
-                        <button class="icon-btn" @click="${(e: any) => this.saveEditDate(e, date.id)}"><span class="material-icons">check</span></button>
-                        <button class="icon-btn danger" @click="${(e: any) => { e.stopPropagation(); this.editingDateId = null; }}"><span class="material-icons">close</span></button>
-                      </div>
-                    ` : html`
-                      <span>${formatDate(parseISODate(date.date_registered))}</span>
-                      <div class="date-item-actions">
-                        <button class="icon-btn" @click="${(e: any) => this.startEditDate(e, date)}"><span class="material-icons">edit</span></button>
-                        <button class="icon-btn danger" @click="${(e: any) => { e.stopPropagation(); this.handleDeleteDate(date.id); }}"><span class="material-icons">delete</span></button>
-                      </div>
-                    `}
-                  </li>
-                `;
-              })}
-            </ul>
-          </div>
+            <div class="section">
+              <h3>Configuration</h3>
+              <div class="form-group">
+                <input type="number" class="no-spin" min="0" placeholder="Amount" .value="${this.cadenceAmount}" @input="${(e: any) => this.cadenceAmount = e.target.value}">
+                <select .value="${this.cadenceUnit}" @change="${(e: any) => this.cadenceUnit = e.target.value}">
+                  <option value="days">Days</option>
+                  <option value="weeks">Weeks</option>
+                  <option value="months">Months</option>
+                  <option value="years">Years</option>
+                </select>
+                <button class="primary-btn" @click="${this.handleSaveCadence}" title="Save Cadence">
+                  <span class="material-icons">save</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="section">
+              <h3>Dates</h3>
+              <div class="form-group">
+                <input type="date" .value="${this.newDate}" @input="${(e: any) => this.newDate = e.target.value}">
+                <button class="primary-btn" @click="${this.handleAddDate}" title="Add Date">
+                  <span class="material-icons">add_circle</span>
+                </button>
+              </div>
+
+              <ul class="date-list">
+                ${sortedDates.map(date => {
+                  const isSelected = this.selectedDatesForDiff.some(d => d.id === date.id);
+                  const isEditing = this.editingDateId === date.id;
+
+                  return html`
+                    <li class="date-item ${isSelected ? 'selected' : ''}" @click="${() => this.toggleDateSelection(date)}">
+                      
+                      ${isEditing ? html`
+                        <input type="date" class="edit-input" .value="${this.editDateValue}" @input="${(e: any) => this.editDateValue = e.target.value}" @click="${(e: any) => e.stopPropagation()}">
+                        <div class="date-item-actions">
+                          <button class="icon-btn" @click="${(e: any) => this.saveEditDate(e, date.id)}"><span class="material-icons">check</span></button>
+                          <button class="icon-btn danger" @click="${(e: any) => { e.stopPropagation(); this.editingDateId = null; }}"><span class="material-icons">close</span></button>
+                        </div>
+                      ` : html`
+                        <span>${formatDate(parseISODate(date.date_registered))}</span>
+                        <div class="date-item-actions">
+                          <button class="icon-btn" @click="${(e: any) => this.startEditDate(e, date)}"><span class="material-icons">edit</span></button>
+                          <button class="icon-btn danger" @click="${(e: any) => { e.stopPropagation(); this.handleDeleteDate(date.id); }}"><span class="material-icons">delete</span></button>
+                        </div>
+                      `}
+                    </li>
+                  `;
+                })}
+              </ul>
+            </div>
+          `}
         </div>
       </div>
     `;
