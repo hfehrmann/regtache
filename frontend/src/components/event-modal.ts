@@ -115,6 +115,8 @@ export class EventModal extends LitElement {
   @state() private editingDateId: number | null = null;
   @state() private editDateValue = '';
   @state() private showDeleteConfirm = false;
+  @state() private isEditingName = false;
+  @state() private editNameValue = '';
 
   // Cadence forms
   @state() private cadenceAmount = '';
@@ -148,7 +150,30 @@ export class EventModal extends LitElement {
   }
 
   private close() {
+    this.isEditingName = false;
     this.dispatchEvent(new CustomEvent('close', { bubbles: true, composed: true }));
+  }
+
+  // --- Event Name Logic ---
+  private startEditName() {
+    if (!this.event) return;
+    this.isEditingName = true;
+    this.editNameValue = this.event.name;
+  }
+
+  private async saveEditName() {
+    if (!this.event || !this.editNameValue.trim()) return;
+    try {
+      const updatedEvent = await api.updateEvent(this.event.id, {
+        name: this.editNameValue.trim(),
+        cadence_amount: this.event.cadence_amount,
+        cadence_unit: this.event.cadence_unit
+      });
+      this.isEditingName = false;
+      this.dispatchEvent(new CustomEvent('event-updated', { detail: updatedEvent, bubbles: true, composed: true }));
+    } catch (e: any) {
+      alert('Error updating event name: ' + e.message);
+    }
   }
 
   // --- Cadence Logic ---
@@ -288,7 +313,15 @@ export class EventModal extends LitElement {
             </div>
           ` : html`
             <div class="header">
-              <h2>${this.event.name}</h2>
+              ${this.isEditingName ? html`
+                <div style="display: flex; gap: 8px; flex: 1; align-items: center;">
+                  <input type="text" style="flex: 1; font-size: 1.25rem; font-weight: 600;" .value="${this.editNameValue}" @input="${(e: any) => this.editNameValue = e.target.value}" @keydown="${(e: KeyboardEvent) => e.key === 'Enter' && this.saveEditName()}">
+                  <button class="icon-btn" @click="${this.saveEditName}"><span class="material-icons">check</span></button>
+                  <button class="icon-btn danger" @click="${() => this.isEditingName = false}"><span class="material-icons">close</span></button>
+                </div>
+              ` : html`
+                <h2 style="cursor: pointer; flex: 1;" @click="${this.startEditName}" title="Click to rename">${this.event.name}</h2>
+              `}
               <div class="header-actions">
                 <button class="icon-btn danger" @click="${this.handleDeleteEvent}" title="Delete Event">
                   <span class="material-icons">delete</span>
