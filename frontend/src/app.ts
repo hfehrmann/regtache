@@ -11,18 +11,61 @@ export class RegTacheApp extends LitElement {
       max-width: 1200px;
       margin: 0 auto;
     }
-    h1 {
-      color: #333;
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       margin-bottom: 2rem;
+    }
+    h1 {
+      color: var(--text-color);
+      margin: 0;
+    }
+    .theme-toggle {
+      background: var(--card-bg);
+      color: var(--text-color);
+      border: 1px solid var(--card-border);
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      transition: background 0.2s;
+    }
+    .theme-toggle:hover {
+      background: var(--bg-color);
     }
   `;
 
   @state()
-  private apiToken = localStorage.getItem('apiToken') || 'dev-token-123';
+  private isDark = localStorage.getItem('theme') === 'dark';
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.applyTheme();
+  }
+
+  private toggleTheme() {
+    this.isDark = !this.isDark;
+    localStorage.setItem('theme', this.isDark ? 'dark' : 'light');
+    this.applyTheme();
+  }
+
+  private applyTheme() {
+    if (this.isDark) {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+  }
 
   render() {
     return html`
-      <h1>RegTache</h1>
+      <div class="header">
+        <h1>RegTache</h1>
+        <button class="theme-toggle" @click="${this.toggleTheme}">
+          ${this.isDark ? '☀️ Light Mode' : '🌙 Dark Mode'}
+        </button>
+      </div>
       <event-grid></event-grid>
     `;
   }

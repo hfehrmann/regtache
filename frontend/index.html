@@ -5,11 +5,63 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>RegTache</title>
   <style>
+    :root {
+      --bg-color: #f4f4f5;
+      --text-color: #18181b;
+      --card-bg: white;
+      --card-border: #e4e4e7;
+      --card-shadow: rgb(0 0 0 / 0.1);
+      --text-muted: #71717a;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #10b981;
+      --success-hover: #059669;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --warning-text: #d97706;
+      --modal-bg: white;
+      --modal-overlay: rgba(0,0,0,0.5);
+      --calc-bg: #f0fdf4;
+      --calc-text: #166534;
+      --calc-border: #bbf7d0;
+      --selected-bg: #dbeafe;
+      --selected-border: #bfdbfe;
+      --input-border: #d4d4d8;
+      --input-bg: white;
+      --input-text: #18181b;
+    }
+    :root[data-theme="dark"] {
+      --bg-color: #18181b;
+      --text-color: #f4f4f5;
+      --card-bg: #27272a;
+      --card-border: #3f3f46;
+      --card-shadow: rgb(0 0 0 / 0.3);
+      --text-muted: #a1a1aa;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #059669;
+      --success-hover: #047857;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --warning-text: #fbbf24;
+      --modal-bg: #27272a;
+      --modal-overlay: rgba(0,0,0,0.7);
+      --calc-bg: #052e16;
+      --calc-text: #4ade80;
+      --calc-border: #14532d;
+      --selected-bg: #1e3a8a;
+      --selected-border: #1e40af;
+      --input-border: #52525b;
+      --input-bg: #3f3f46;
+      --input-text: #f4f4f5;
+    }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       margin: 0;
       padding: 0;
-      background-color: #f4f4f5;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      transition: background-color 0.2s, color 0.2s;
     }
   </style>
 </head>

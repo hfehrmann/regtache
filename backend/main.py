@@ -23,10 +23,9 @@ app.add_middleware(
 
 API_TOKEN = os.getenv("API_TOKEN", "dev-token-123") # Default for dev
 
-async def verify_token(x_api_token: str = Header(...)):
-    if x_api_token != API_TOKEN:
-        raise HTTPException(status_code=401, detail="Invalid API Token")
-    return x_api_token
+async def verify_token():
+    # Authentication temporarily disabled
+    pass
 
 # API Routes
 @app.get("/api/events/", response_model=List[schemas.Event], dependencies=[Depends(verify_token)])

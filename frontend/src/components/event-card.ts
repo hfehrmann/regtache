@@ -8,17 +8,17 @@ export class EventCard extends LitElement {
   static styles = css`
     :host {
       display: block;
-      background: white;
+      background: var(--card-bg);
       border-radius: 12px;
       padding: 16px;
-      box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      box-shadow: 0 4px 6px -1px var(--card-shadow), 0 2px 4px -2px var(--card-shadow);
       cursor: pointer;
       transition: transform 0.2s, box-shadow 0.2s;
-      border: 1px solid #e4e4e7;
+      border: 1px solid var(--card-border);
     }
     :host(:hover) {
       transform: translateY(-2px);
-      box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+      box-shadow: 0 10px 15px -3px var(--card-shadow), 0 4px 6px -4px var(--card-shadow);
     }
     .header {
       display: flex;
@@ -29,13 +29,13 @@ export class EventCard extends LitElement {
     .title {
       font-size: 1.25rem;
       font-weight: 600;
-      color: #18181b;
+      color: var(--text-color);
       margin: 0;
     }
     .cadence {
       font-size: 0.875rem;
-      color: #71717a;
-      background: #f4f4f5;
+      color: var(--text-muted);
+      background: var(--bg-color);
       padding: 4px 8px;
       border-radius: 9999px;
     }
@@ -44,7 +44,7 @@ export class EventCard extends LitElement {
       padding: 0;
       list-style: none;
       font-size: 0.875rem;
-      color: #52525b;
+      color: var(--text-muted);
     }
     .dates-list li {
       margin-bottom: 4px;
@@ -53,19 +53,19 @@ export class EventCard extends LitElement {
     }
     .dates-list li::before {
       content: '•';
-      color: #a1a1aa;
+      color: var(--text-muted);
       margin-right: 8px;
     }
     .due-date {
       margin-top: 12px;
       padding-top: 12px;
-      border-top: 1px solid #e4e4e7;
+      border-top: 1px solid var(--card-border);
       font-size: 0.875rem;
       font-weight: 500;
-      color: #d97706; /* Amber color for due date */
+      color: var(--warning-text);
     }
     .due-date.overdue {
-      color: #dc2626; /* Red for overdue */
+      color: var(--danger);
     }
     .actions {
       margin-top: 16px;
@@ -73,7 +73,7 @@ export class EventCard extends LitElement {
       justify-content: flex-end;
     }
     button {
-      background: #2563eb;
+      background: var(--primary);
       color: white;
       border: none;
       padding: 8px 16px;
@@ -83,10 +83,7 @@ export class EventCard extends LitElement {
       transition: background 0.2s;
     }
     button:hover {
-      background: #1d4ed8;
-    }
-    button:active {
-      background: #1e40af;
+      background: var(--primary-hover);
     }
   `;
 

@@ -17,7 +17,6 @@ export class EventGrid extends LitElement {
       padding-bottom: 24px;
     }
     
-    /* Ensure max 3 per row as requested when there's plenty of space */
     @media (min-width: 1024px) {
       .grid {
         grid-template-columns: repeat(3, 1fr);
@@ -27,11 +26,11 @@ export class EventGrid extends LitElement {
     .loading, .error, .empty {
       text-align: center;
       padding: 48px;
-      color: #71717a;
+      color: var(--text-muted);
       font-size: 1.125rem;
     }
     .error {
-      color: #dc2626;
+      color: var(--danger);
     }
     
     .header {
@@ -40,9 +39,13 @@ export class EventGrid extends LitElement {
       align-items: center;
       margin-bottom: 24px;
     }
+    h2 {
+      margin: 0;
+      color: var(--text-color);
+    }
     
     button.new-event {
-      background: #10b981;
+      background: var(--success);
       color: white;
       border: none;
       padding: 8px 16px;
@@ -52,7 +55,7 @@ export class EventGrid extends LitElement {
       transition: background 0.2s;
     }
     button.new-event:hover {
-      background: #059669;
+      background: var(--success-hover);
     }
   `;
 

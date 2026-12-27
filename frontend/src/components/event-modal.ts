@@ -9,33 +9,34 @@ export class EventModal extends LitElement {
     .overlay {
       position: fixed;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(0,0,0,0.5);
+      background: var(--modal-overlay);
       display: flex;
       justify-content: center;
       align-items: center;
       z-index: 1000;
     }
     .modal {
-      background: white;
+      background: var(--modal-bg);
+      color: var(--text-color);
       border-radius: 12px;
       width: 90%;
       max-width: 600px;
       max-height: 90vh;
       overflow-y: auto;
       padding: 24px;
-      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.5);
     }
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 24px;
-      border-bottom: 1px solid #e4e4e7;
+      border-bottom: 1px solid var(--card-border);
       padding-bottom: 12px;
     }
     .header h2 { margin: 0; }
     .close-btn {
-      background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #71717a;
+      background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted);
     }
     
     .section { margin-bottom: 24px; }
@@ -43,28 +44,30 @@ export class EventModal extends LitElement {
     
     .form-group { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
     input, select {
-      padding: 8px; border: 1px solid #d4d4d8; border-radius: 6px;
+      padding: 8px; border: 1px solid var(--input-border); border-radius: 6px;
+      background: var(--input-bg); color: var(--input-text);
+      color-scheme: dark light;
     }
     button {
-      background: #2563eb; color: white; border: none; padding: 8px 16px;
+      background: var(--primary); color: white; border: none; padding: 8px 16px;
       border-radius: 6px; cursor: pointer;
     }
-    button:hover { background: #1d4ed8; }
-    button.danger { background: #dc2626; }
-    button.danger:hover { background: #b91c1c; }
+    button:hover { background: var(--primary-hover); }
+    button.danger { background: var(--danger); }
+    button.danger:hover { background: var(--danger-hover); }
     
     .date-list { list-style: none; padding: 0; }
     .date-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 12px; border: 1px solid #e4e4e7; border-radius: 6px; margin-bottom: 8px;
+      padding: 12px; border: 1px solid var(--card-border); border-radius: 6px; margin-bottom: 8px;
       user-select: none; /* For long press */
       transition: background-color 0.2s;
     }
-    .date-item.selected { background-color: #dbeafe; border-color: #bfdbfe; }
+    .date-item.selected { background-color: var(--selected-bg); border-color: var(--selected-border); }
     .date-item-actions { display: flex; gap: 8px; }
     
     .calculation-result {
-      background: #f0fdf4; color: #166534; padding: 12px; border-radius: 6px; margin-bottom: 16px; border: 1px solid #bbf7d0;
+      background: var(--calc-bg); color: var(--calc-text); padding: 12px; border-radius: 6px; margin-bottom: 16px; border: 1px solid var(--calc-border);
     }
   `;
 
