@@ -314,7 +314,7 @@ export class EventModal extends LitElement {
           ` : html`
             <div class="header">
               ${this.isEditingName ? html`
-                <div style="display: flex; gap: 8px; flex: 1; align-items: center;">
+                <div style="display: flex; gap: 8px; flex: 1; align-items: center; margin-right: 24px;">
                   <input type="text" style="flex: 1; font-size: 1.25rem; font-weight: 600;" .value="${this.editNameValue}" @input="${(e: any) => this.editNameValue = e.target.value}" @keydown="${(e: KeyboardEvent) => e.key === 'Enter' && this.saveEditName()}">
                   <button class="icon-btn" @click="${this.saveEditName}"><span class="material-icons">check</span></button>
                   <button class="icon-btn danger" @click="${() => this.isEditingName = false}"><span class="material-icons">close</span></button>
