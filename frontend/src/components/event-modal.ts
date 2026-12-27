@@ -1,7 +1,7 @@
 import { LitElement, html, css, PropertyValues } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { Event, EventDate, CadenceUnit, api } from '../api';
-import { formatDate, parseISODate } from '../utils/date-utils';
+import { formatDate, parseISODate, formatDuration } from '../utils/date-utils';
 
 @customElement('event-modal')
 export class EventModal extends LitElement {
@@ -51,6 +51,7 @@ export class EventModal extends LitElement {
     button {
       background: var(--primary); color: white; border: none; padding: 8px 16px;
       border-radius: 6px; cursor: pointer;
+      display: flex; align-items: center; gap: 8px;
     }
     button:hover { background: var(--primary-hover); }
     button.danger { background: var(--danger); }
@@ -60,19 +61,23 @@ export class EventModal extends LitElement {
     .date-item {
       display: flex; justify-content: space-between; align-items: center;
       padding: 12px; border: 1px solid var(--card-border); border-radius: 6px; margin-bottom: 8px;
-      user-select: none; /* For long press */
+      user-select: none;
+      cursor: pointer;
       transition: background-color 0.2s;
     }
+    .date-item:hover { background-color: var(--bg-color); }
     .date-item.selected { background-color: var(--selected-bg); border-color: var(--selected-border); }
     .date-item-actions { display: flex; gap: 8px; }
     
     .calculation-result {
       background: var(--calc-bg); color: var(--calc-text); padding: 12px; border-radius: 6px; margin-bottom: 16px; border: 1px solid var(--calc-border);
+      display: flex; align-items: center; gap: 8px;
     }
     .icon-btn {
       display: flex; align-items: center; justify-content: center;
       padding: 4px; background: transparent; color: var(--text-muted);
       border-radius: 4px; cursor: pointer; transition: all 0.2s;
+      border: none;
     }
     .icon-btn:hover { background: var(--bg-color); color: var(--text-color); }
     .icon-btn.danger:hover { background: #fee2e2; color: var(--danger); }
@@ -99,8 +104,6 @@ export class EventModal extends LitElement {
   // Cadence forms
   @state() private cadenceAmount = '';
   @state() private cadenceUnit: CadenceUnit = 'days';
-
-  private pressTimer: any = null;
 
   updated(changedProperties: PropertyValues) {
     if (changedProperties.has('event') && this.event) {
@@ -166,12 +169,14 @@ export class EventModal extends LitElement {
     }
   }
 
-  private startEditDate(date: EventDate) {
+  private startEditDate(e: Event, date: EventDate) {
+    e.stopPropagation(); // Don't trigger selection
     this.editingDateId = date.id;
     this.editDateValue = date.date_registered;
   }
 
-  private async saveEditDate(dateId: number) {
+  private async saveEditDate(e: Event, dateId: number) {
+    e.stopPropagation();
     if (!this.event || !this.editDateValue) return;
     try {
       await api.updateEventDate(this.event.id, dateId, this.editDateValue);
@@ -182,56 +187,48 @@ export class EventModal extends LitElement {
     }
   }
 
-  // --- Long Press Logic ---
-  private handlePointerDown(e: PointerEvent, date: EventDate) {
-    if (this.editingDateId === date.id) return;
-    
-    this.pressTimer = setTimeout(() => {
-      this.toggleDateSelection(date);
-    }, 600); // 600ms for long press
-  }
-
-  private handlePointerUp() {
-    if (this.pressTimer) {
-      clearTimeout(this.pressTimer);
-      this.pressTimer = null;
-    }
-  }
-
   private toggleDateSelection(date: EventDate) {
-    const isSelected = this.selectedDatesForDiff.find(d => d.id === date.id);
-    if (isSelected) {
+    const index = this.selectedDatesForDiff.findIndex(d => d.id === date.id);
+    if (index !== -1) {
+      // Deselect
       this.selectedDatesForDiff = this.selectedDatesForDiff.filter(d => d.id !== date.id);
     } else {
+      // Select
       if (this.selectedDatesForDiff.length >= 2) {
-        // Replace the older selection if we already have 2
+        // Replace oldest or just start over. Let's shift.
         this.selectedDatesForDiff = [this.selectedDatesForDiff[1], date];
       } else {
         this.selectedDatesForDiff = [...this.selectedDatesForDiff, date];
       }
     }
     
-    if (this.selectedDatesForDiff.length === 2) {
-      this.calculateTimeDiff();
-    } else {
-      this.timeDifference = null;
-    }
+    this.calculateDiff();
   }
 
-  private calculateTimeDiff() {
-    const d1 = new Date(this.selectedDatesForDiff[0].date_registered);
-    const d2 = new Date(this.selectedDatesForDiff[1].date_registered);
-    
-    const diffTime = Math.abs(d2.getTime() - d1.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    
-    this.timeDifference = `${diffDays} days passed between these dates.`;
+  private calculateDiff() {
+    if (this.selectedDatesForDiff.length === 0) {
+      this.timeDifference = null;
+      return;
+    }
+
+    if (this.selectedDatesForDiff.length === 1) {
+      const d1 = new Date(this.selectedDatesForDiff[0].date_registered);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const duration = formatDuration(d1, today);
+      const label = d1 < today ? 'passed since' : 'until';
+      this.timeDifference = `${duration} ${label} selected date.`;
+    } else {
+      const d1 = new Date(this.selectedDatesForDiff[0].date_registered);
+      const d2 = new Date(this.selectedDatesForDiff[1].date_registered);
+      const duration = formatDuration(d1, d2);
+      this.timeDifference = `${duration} passed between selected dates.`;
+    }
   }
 
   render() {
     if (!this.open || !this.event) return html``;
 
-    // Backend sends descending. User wants chronological, so let's reverse them for display.
     const sortedDates = [...this.event.dates].reverse();
 
     return html`
@@ -250,7 +247,10 @@ export class EventModal extends LitElement {
           </div>
 
           ${this.timeDifference ? html`
-            <div class="calculation-result">${this.timeDifference}</div>
+            <div class="calculation-result">
+              <span class="material-icons">info</span>
+              ${this.timeDifference}
+            </div>
           ` : ''}
 
           <div class="section">
@@ -263,7 +263,9 @@ export class EventModal extends LitElement {
                 <option value="months">Months</option>
                 <option value="years">Years</option>
               </select>
-              <button @click="${this.handleSaveCadence}">Save Cadence</button>
+              <button class="icon-btn" @click="${this.handleSaveCadence}" title="Save Cadence">
+                <span class="material-icons">save</span>
+              </button>
             </div>
           </div>
 
@@ -271,7 +273,9 @@ export class EventModal extends LitElement {
             <h3>Dates</h3>
             <div class="form-group">
               <input type="date" .value="${this.newDate}" @input="${(e: any) => this.newDate = e.target.value}">
-              <button @click="${this.handleAddDate}">Add Date</button>
+              <button class="icon-btn" @click="${this.handleAddDate}" title="Add Date">
+                <span class="material-icons">add_circle</span>
+              </button>
             </div>
 
             <ul class="date-list">
@@ -280,23 +284,19 @@ export class EventModal extends LitElement {
                 const isEditing = this.editingDateId === date.id;
 
                 return html`
-                  <li class="date-item ${isSelected ? 'selected' : ''}"
-                      @pointerdown="${(e: PointerEvent) => this.handlePointerDown(e, date)}"
-                      @pointerup="${this.handlePointerUp}"
-                      @pointerleave="${this.handlePointerUp}"
-                      @pointercancel="${this.handlePointerUp}">
+                  <li class="date-item ${isSelected ? 'selected' : ''}" @click="${() => this.toggleDateSelection(date)}">
                     
                     ${isEditing ? html`
-                      <input type="date" .value="${this.editDateValue}" @input="${(e: any) => this.editDateValue = e.target.value}">
+                      <input type="date" .value="${this.editDateValue}" @input="${(e: any) => this.editDateValue = e.target.value}" @click="${(e: any) => e.stopPropagation()}">
                       <div class="date-item-actions">
-                        <button class="icon-btn" @click="${() => this.saveEditDate(date.id)}"><span class="material-icons">check</span></button>
-                        <button class="icon-btn danger" @click="${() => this.editingDateId = null}"><span class="material-icons">close</span></button>
+                        <button class="icon-btn" @click="${(e: any) => this.saveEditDate(e, date.id)}"><span class="material-icons">check</span></button>
+                        <button class="icon-btn danger" @click="${(e: any) => { e.stopPropagation(); this.editingDateId = null; }}"><span class="material-icons">close</span></button>
                       </div>
                     ` : html`
                       <span>${formatDate(parseISODate(date.date_registered))}</span>
                       <div class="date-item-actions">
-                        <button class="icon-btn" @click="${() => this.startEditDate(date)}"><span class="material-icons">edit</span></button>
-                        <button class="icon-btn danger" @click="${() => this.handleDeleteDate(date.id)}"><span class="material-icons">delete</span></button>
+                        <button class="icon-btn" @click="${(e: any) => this.startEditDate(e, date)}"><span class="material-icons">edit</span></button>
+                        <button class="icon-btn danger" @click="${(e: any) => { e.stopPropagation(); this.handleDeleteDate(date.id); }}"><span class="material-icons">delete</span></button>
                       </div>
                     `}
                   </li>
@@ -307,5 +307,8 @@ export class EventModal extends LitElement {
         </div>
       </div>
     `;
+  }
+}
+
   }
 }

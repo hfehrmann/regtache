@@ -41,3 +41,21 @@ export function formatDate(date: Date): string {
 export function parseISODate(isoStr: string): Date {
   return new Date(isoStr);
 }
+
+export function formatDuration(date1: Date, date2: Date): string {
+  const diffTime = Math.abs(date2.getTime() - date1.getTime());
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+  if (diffDays < 30) {
+    return `${diffDays} days`;
+  }
+
+  const months = Math.floor(diffDays / 30);
+  const remainingDays = diffDays % 30;
+
+  if (remainingDays === 0) {
+    return `${months} month${months > 1 ? 's' : ''}`;
+  }
+
+  return `${months} month${months > 1 ? 's' : ''}, ${remainingDays} day${remainingDays > 1 ? 's' : ''}`;
+}
