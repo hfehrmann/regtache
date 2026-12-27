@@ -82,6 +82,11 @@ export class EventModal extends LitElement {
       border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
     .primary-btn:hover { background: var(--primary-hover); }
+    .danger {
+      background: var(--danger); color: white; border: none; padding: 8px 12px;
+      border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+    .danger:hover { background: var(--danger-hover); }
 
     .material-icons {
       font-family: 'Material Icons';
@@ -274,7 +279,7 @@ export class EventModal extends LitElement {
               <p style="color: var(--text-muted); margin-bottom: 24px; font-weight: 500;">Are you sure you want to delete <strong>${this.event.name}</strong>? This action cannot be undone.</p>
               <div style="display: flex; gap: 12px; justify-content: center;">
                 <button class="danger" @click="${this.confirmDeleteEvent}" style="padding: 10px 20px; font-weight: bold;">
-                  Confirm Delete
+                  Delete
                 </button>
                 <button class="primary-btn" @click="${() => this.showDeleteConfirm = false}" style="padding: 10px 20px; background: var(--bg-color); color: var(--text-color); border: 1px solid var(--card-border);">
                   Cancel
