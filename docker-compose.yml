@@ -1,6 +1,6 @@
 services:
   backend:
-    image: regtache-backend
+    image: ghcr.io/hfehrmann/regtache-backend:latest
     build: ./backend
     ports:
       - "8000:8000"
@@ -11,7 +11,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: regtache-frontend
+    image: ghcr.io/hfehrmann/regtache-frontend:latest
     build: ./frontend
     ports:
       - "5454:80"

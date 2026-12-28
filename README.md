@@ -8,15 +8,12 @@ RegTache (Task Tracker) is a simple, modern web application to track events, rec
 - **Event Management:** Add, edit, rename, or delete events and individual dates.
 - **Smart Date Selection:** Single-click to see time passed since a date or between two dates.
 - **Dark Mode:** Seamlessly toggle between light and dark themes.
-- **Dockerized:** Easy deployment with Docker and Docker Compose.
+- **Dockerized:** Easy deployment using pre-built images from GitHub Container Registry.
 
 ## Quick Start
 
-1. **Clone the repository:**
-   ```bash
-   git clone https://github.com/your-repo/regtache.git
-   cd regtache
-   ```
+1. **Download the configuration:**
+   Download the `docker-compose.yml` and `.env.example` files from the latest release.
 
 2. **Configure (Optional):**
    ```bash
@@ -27,9 +24,19 @@ RegTache (Task Tracker) is a simple, modern web application to track events, rec
    ```bash
    docker compose up -d
    ```
+   *Note: This will pull the pre-built images from `ghcr.io/hfehrmann/regtache` by default.*
 
 4. **Access the app:**
    Open your browser at [http://localhost:5454](http://localhost:5454)
+
+## Build from Source
+
+If you want to build the images yourself:
+```bash
+git clone https://github.com/hfehrmann/regtache.git
+cd regtache
+docker compose up --build -d
+```
 
 ## Development
 
