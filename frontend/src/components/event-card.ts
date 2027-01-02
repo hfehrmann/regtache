@@ -116,7 +116,7 @@ export class EventCard extends LitElement {
   render() {
     if (!this.event) return html``;
 
-    const dueDate = calculateDueDate(this.event);
+    const dueDate = this.event.due_date ? parseISODate(this.event.due_date) : calculateDueDate(this.event);
     const isOverdue = dueDate ? dueDate < new Date() : false;
     
     // Get the latest 2 dates

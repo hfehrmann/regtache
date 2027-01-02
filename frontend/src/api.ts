@@ -15,6 +15,7 @@ export interface Event {
   cadence_amount?: number;
   cadence_unit?: CadenceUnit;
   dates: EventDate[];
+  due_date?: string;
 }
 
 export interface EventCreate {

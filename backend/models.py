@@ -1,6 +1,9 @@
-from sqlalchemy import Column, Integer, String, Enum, ForeignKey
+from sqlalchemy import Column, Integer, String, Enum, ForeignKey, DateTime
 from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
 import enum
+import uuid
+from datetime import datetime, timedelta
 from database import Base
 
 class CadenceUnit(str, enum.Enum):
@@ -26,6 +29,7 @@ class Event(Base):
     cadence_amount = Column(Integer, nullable=True)
     cadence_unit = Column(Enum(CadenceUnit), nullable=True)
     owner_id = Column(Integer, ForeignKey("users.id"))
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
     
     owner = relationship("User", back_populates="events")
     dates = relationship("EventDate", back_populates="event", cascade="all, delete-orphan", order_by="desc(EventDate.date_registered)")
@@ -38,3 +42,15 @@ class EventDate(Base):
     date_registered = Column(String) # ISO format string
     
     event = relationship("Event", back_populates="dates")
+
+class SSESession(Base):
+    __tablename__ = "sse_sessions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    token = Column(String, unique=True, index=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(Integer, ForeignKey("users.id"))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    expires_at = Column(DateTime(timezone=True))
+
+    def is_valid(self):
+        return datetime.now(self.created_at.tzinfo) < self.expires_at
